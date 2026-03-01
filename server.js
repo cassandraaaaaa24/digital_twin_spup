@@ -6,6 +6,7 @@ const express = require('express');
 const path = require('path');
 const { Index } = require('@upstash/vector');
 const ChatService = require('./chat-service');
+const InterviewService = require('./interview-service');
 
 // =====================================================
 // CONFIGURATION
@@ -43,6 +44,11 @@ app.use((req, res, next) => {
 // For serving index.html in development
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Serve interview simulator page
+app.get('/interview', (req, res) => {
+  res.sendFile(path.join(__dirname, 'interview.html'));
 });
 
 // =====================================================
@@ -270,6 +276,118 @@ app.get('/api/info', (req, res) => {
 });
 
 // =====================================================
+// API ROUTES: INTERVIEW SIMULATOR
+// =====================================================
+
+/**
+ * GET /api/interview/jobs
+ * List available jobs for the interview simulator dropdown
+ */
+app.get('/api/interview/jobs', (req, res) => {
+  try {
+    const jobs = InterviewService.loadJobs();
+    res.json({
+      success: true,
+      jobs: jobs.map(j => ({ id: j.id, title: j.title, company: j.company })),
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('❌ Failed to load jobs:', error.message);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to load jobs: ' + error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+/**
+ * POST /api/interview/start
+ * Start a new interview simulation
+ * Body: { jobId: "string" } OR { customJob: "string" }
+ */
+app.post('/api/interview/start', async (req, res) => {
+  try {
+    const { jobId, customJob } = req.body;
+
+    let jobContent, jobTitle, jobCompany;
+
+    if (customJob && typeof customJob === 'string') {
+      // Custom job input
+      if (customJob.length > 10000) {
+        return res.status(400).json({ success: false, error: 'Custom job description too long (max 10000 chars)' });
+      }
+      jobContent = customJob;
+      jobTitle = 'Custom Job';
+      jobCompany = 'Custom';
+
+      // Try to extract title from first line
+      const firstLine = customJob.split('\n')[0].replace(/^#+\s*/, '').trim();
+      if (firstLine) jobTitle = firstLine;
+    } else if (jobId && typeof jobId === 'string') {
+      // Load from jobs folder
+      const jobs = InterviewService.loadJobs();
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) {
+        return res.status(404).json({ success: false, error: 'Job not found' });
+      }
+      jobContent = job.content;
+      jobTitle = job.title;
+      jobCompany = job.company;
+    } else {
+      return res.status(400).json({ success: false, error: 'Provide jobId or customJob' });
+    }
+
+    // Search function that queries Upstash for resume context
+    const searchFn = async (query) => {
+      try {
+        const results = await upstashIndex.query({
+          data: query,
+          topK: 5,
+          includeMetadata: true
+        });
+        return results
+          .filter(r => (1 - r.score) > 0.5)
+          .map(r => ({
+            category: r.metadata?.category || 'unknown',
+            text: r.metadata?.textPreview || r.id
+          }));
+      } catch {
+        return [];
+      }
+    };
+
+    const session = await InterviewService.runInterview(jobContent, jobTitle, jobCompany, searchFn);
+
+    res.json({ success: true, session, timestamp: new Date().toISOString() });
+  } catch (error) {
+    console.error('❌ Interview error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: 'Interview failed: ' + error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+/**
+ * GET /api/interview/history
+ * Get all past interview sessions
+ */
+app.get('/api/interview/history', (req, res) => {
+  try {
+    const history = InterviewService.loadHistory();
+    res.json({ success: true, history, timestamp: new Date().toISOString() });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: 'Failed to load history: ' + error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+// =====================================================
 // ERROR HANDLING
 // =====================================================
 
@@ -312,10 +430,14 @@ Server Information:
 
 Available Endpoints:
   ├─ GET  /                    - Serve index.html
+  ├─ GET  /interview           - Interview simulator
   ├─ GET  /api/health          - Health check
   ├─ GET  /api/info            - API information
   ├─ POST /api/search          - Search resume sections
-  └─ POST /api/chat            - Chat with AI context
+  ├─ POST /api/chat            - Chat with AI context
+  ├─ GET  /api/interview/jobs  - List available jobs
+  ├─ POST /api/interview/start - Start interview simulation
+  └─ GET  /api/interview/history - View past interviews
 
 Quick Test:
   curl -X POST http://localhost:${PORT}/api/search \\

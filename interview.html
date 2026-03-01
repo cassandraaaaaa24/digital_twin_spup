@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Simulator - Digital Twin Resume</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --secondary: #764ba2;
+      --success: #4CAF50;
+      --warning: #ff9800;
+      --error: #f44336;
+      --dark: #212121;
+      --light: #f5f5f5;
+      --border: #e0e0e0;
+      --text: #333;
+      --text-light: #666;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #fafafa;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    .header h1 { font-size: 1.8rem; margin-bottom: 6px; }
+    .header p { opacity: 0.9; font-size: 0.95rem; }
+
+    .header .nav-links {
+      margin-top: 12px;
+    }
+
+    .header .nav-links a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 16px;
+      transition: all 0.2s;
+    }
+
+    .header .nav-links a:hover {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    /* ========== CONTAINER ========== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    /* ========== SETUP PANEL ========== */
+    .setup-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .setup-panel h2 {
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      color: var(--dark);
+    }
+
+    .setup-panel label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .job-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23666'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    .job-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .custom-job-area {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .custom-job-area textarea {
+      width: 100%;
+      height: 150px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    .custom-job-area textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .start-btn {
+      margin-top: 20px;
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    .start-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+    }
+
+    .start-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ========== LOADING ========== */
+    .loading-panel {
+      display: none;
+      background: white;
+      border-radius: 12px;
+      padding: 50px 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-panel p {
+      font-size: 1rem;
+      color: var(--text-light);
+    }
+
+    .loading-panel .loading-detail {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      color: #999;
+    }
+
+    /* ========== RESULTS PANEL ========== */
+    .results-panel {
+      display: none;
+    }
+
+    /* Overall Score Card */
+    .score-card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .score-card h2 {
+      font-size: 1.2rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+
+    .score-card .job-name {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    .overall-score {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin: 10px 0;
+      line-height: 1;
+    }
+
+    .overall-score.high { color: var(--success); }
+    .overall-score.mid { color: var(--warning); }
+    .overall-score.low { color: var(--error); }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    /* Question Cards */
+    .question-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+      border-left: 4px solid var(--border);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .question-card.high { border-left-color: var(--success); }
+    .question-card.mid { border-left-color: var(--warning); }
+    .question-card.low { border-left-color: var(--error); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .q-number {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+    }
+
+    .q-score {
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      color: white;
+    }
+
+    .q-score.high { background: var(--success); }
+    .q-score.mid { background: var(--warning); }
+    .q-score.low { background: var(--error); }
+
+    .q-question {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+
+    .q-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    .q-answer {
+      background: var(--light);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .q-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fff8e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #7a6400;
+    }
+
+    /* Retry Button */
+    .retry-btn {
+      display: block;
+      margin: 24px auto 0;
+      padding: 14px 36px;
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .retry-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* ========== HISTORY PANEL ========== */
+    .history-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-top: 30px;
+    }
+
+    .history-panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--dark);
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--text-light);
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-info {
+      flex: 1;
+    }
+
+    .history-info .h-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .history-info .h-date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .history-score {
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      color: white;
+      min-width: 55px;
+      text-align: center;
+    }
+
+    .history-score.high { background: var(--success); }
+    .history-score.mid { background: var(--warning); }
+    .history-score.low { background: var(--error); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .header h1 { font-size: 1.4rem; }
+      .container { padding: 16px; }
+      .setup-panel, .score-card, .question-card, .history-panel { padding: 18px; }
+      .overall-score { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🎤 Interview Simulator</h1>
+    <p>Test the digital twin's interview performance against real job descriptions</p>
+    <div class="nav-links">
+      <a href="/">← Back to Resume Chat</a>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- SETUP PANEL -->
+    <div class="setup-panel" id="setup-panel">
+      <h2>Select a Job Position</h2>
+      <label for="job-select">Choose a job to simulate an interview for:</label>
+      <select class="job-select" id="job-select">
+        <option value="" disabled selected>Loading jobs...</option>
+      </select>
+
+      <div class="custom-job-area" id="custom-job-area">
+        <label for="custom-job-input">Paste or type the job description:</label>
+        <textarea id="custom-job-input" placeholder="Paste the full job description here...&#10;&#10;Include: Job Title, Responsibilities, Required Skills, Qualifications"></textarea>
+      </div>
+
+      <button class="start-btn" id="start-btn" disabled>Start Interview Simulation</button>
+    </div>
+
+    <!-- LOADING PANEL -->
+    <div class="loading-panel" id="loading-panel">
+      <div class="spinner"></div>
+      <p>Running interview simulation...</p>
+      <p class="loading-detail">Generating questions, answering, and scoring (this may take a minute)</p>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div class="results-panel" id="results-panel">
+      <div class="score-card" id="score-card"></div>
+      <div id="questions-container"></div>
+      <button class="retry-btn" id="retry-btn">Run Another Interview</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-panel" id="history-panel">
+      <h3>📜 Interview History</h3>
+      <div id="history-list">
+        <div class="history-empty">No interviews yet. Start your first simulation above!</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    let selectedJobId = null;
+
+    // ========== HELPERS ==========
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function scoreClass(score) {
+      if (score >= 70) return 'high';
+      if (score >= 45) return 'mid';
+      return 'low';
+    }
+
+    function scoreLabel(score) {
+      if (score >= 85) return 'Excellent';
+      if (score >= 70) return 'Good';
+      if (score >= 55) return 'Average';
+      if (score >= 40) return 'Below Average';
+      return 'Needs Improvement';
+    }
+
+    // ========== LOAD JOBS ==========
+    async function loadJobs() {
+      try {
+        const res = await fetch(`${API_BASE}/api/interview/jobs`);
+        const data = await res.json();
+        const select = document.getElementById('job-select');
+        select.innerHTML = '<option value="" disabled selected>-- Select a job position --</option>';
+
+        if (data.success && data.jobs.length > 0) {
+          data.jobs.forEach(job => {
+            const opt = document.createElement('option');
+            opt.value = job.id;
+            opt.textContent = `${job.title} — ${job.company}`;
+            select.appendChild(opt);
+          });
+        }
+
+        // Add custom option
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '✏️ Enter a custom job description';
+        select.appendChild(customOpt);
+
+        document.getElementById('start-btn').disabled = false;
+      } catch (err) {
+        console.error('Failed to load jobs:', err);
+      }
+    }
+
+    // ========== EVENT HANDLERS ==========
+    document.getElementById('job-select').addEventListener('change', function () {
+      selectedJobId = this.value;
+      const customArea = document.getElementById('custom-job-area');
+      customArea.style.display = selectedJobId === '__custom__' ? 'block' : 'none';
+    });
+
+    document.getElementById('start-btn').addEventListener('click', startInterview);
+    document.getElementById('retry-btn').addEventListener('click', resetToSetup);
+
+    async function startInterview() {
+      const select = document.getElementById('job-select');
+      const jobId = select.value;
+
+      if (!jobId) return;
+
+      // Build request body
+      let body;
+      if (jobId === '__custom__') {
+        const customText = document.getElementById('custom-job-input').value.trim();
+        if (!customText) {
+          alert('Please enter a job description.');
+          return;
+        }
+        body = { customJob: customText };
+      } else {
+        body = { jobId };
+      }
+
+      // Show loading
+      document.getElementById('setup-panel').style.display = 'none';
+      document.getElementById('results-panel').style.display = 'none';
+      document.getElementById('loading-panel').style.display = 'block';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/interview/start`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          throw new Error(data.error || 'Interview failed');
+        }
+
+        showResults(data.session);
+        loadHistory();
+      } catch (err) {
+        alert('Interview simulation failed: ' + err.message);
+        resetToSetup();
+      }
+    }
+
+    // ========== SHOW RESULTS ==========
+    function showResults(session) {
+      document.getElementById('loading-panel').style.display = 'none';
+      document.getElementById('results-panel').style.display = 'block';
+
+      // Score card
+      const cls = scoreClass(session.overallScore);
+      document.getElementById('score-card').innerHTML = `
+        <h2>Interview Complete</h2>
+        <div class="job-name">${escapeHtml(session.job.title)} — ${escapeHtml(session.job.company)}</div>
+        <div class="overall-score ${cls}">${session.overallScore}%</div>
+        <div class="score-label">${scoreLabel(session.overallScore)}</div>
+      `;
+
+      // Question cards
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+      session.questions.forEach((q, i) => {
+        const cls = scoreClass(q.score);
+        const card = document.createElement('div');
+        card.className = `question-card ${cls}`;
+        card.style.animationDelay = `${i * 0.1}s`;
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-number">Question ${i + 1}</span>
+            <span class="q-score ${cls}">${q.score}%</span>
+          </div>
+          <div class="q-question">${escapeHtml(q.question)}</div>
+          <div class="q-section-label">Digital Twin's Answer</div>
+          <div class="q-answer">${escapeHtml(q.answer)}</div>
+          <div class="q-section-label">Evaluator Feedback</div>
+          <div class="q-feedback">${escapeHtml(q.feedback)}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetToSetup() {
+      document.getElementById('results-panel').style.display = 'none';
+      document.getElementById('loading-panel').style.display = 'none';
+      document.getElementById('setup-panel').style.display = 'block';
+    }
+
+    // ========== HISTORY ==========
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/api/interview/history`);
+        const data = await res.json();
+        const list = document.getElementById('history-list');
+
+        if (!data.success || !data.history || data.history.length === 0) {
+          list.innerHTML = '<div class="history-empty">No interviews yet. Start your first simulation above!</div>';
+          return;
+        }
+
+        // Show most recent first
+        const sorted = [...data.history].reverse();
+        list.innerHTML = sorted.map(s => {
+          const date = new Date(s.timestamp).toLocaleDateString('en-US', {
+            month: 'short', day: 'numeric', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+          const cls = scoreClass(s.overallScore);
+          return `
+            <div class="history-item">
+              <div class="history-info">
+                <div class="h-title">${escapeHtml(s.job.title)} — ${escapeHtml(s.job.company)}</div>
+                <div class="h-date">${date}</div>
+              </div>
+              <div class="history-score ${cls}">${s.overallScore}%</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Failed to load history:', err);
+      }
+    }
+
+    // ========== INIT ==========
+    loadJobs();
+    loadHistory();
+  </script>
+
+</body>
+</html>

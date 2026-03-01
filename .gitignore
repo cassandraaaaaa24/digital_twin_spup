@@ -26,6 +26,9 @@ Thumbs.db
 *.log
 server.log
 
+# Interview history (auto-generated)
+interview_history.json
+
 # Build output
 dist/
 build/
