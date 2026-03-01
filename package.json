@@ -9,7 +9,8 @@
     "upload-vectors": "node vector-upload.js",
     "upload-vectors-test": "node vector-upload.js --test",
     "test:extract": "node -e \"const emb = require('./embeddings'); const {resumeData} = require('./data'); console.log(JSON.stringify(emb.getExtractionStats(resumeData), null, 2))\"",
-    "test": "npm run test:extract"
+    "test:chat": "node test-chat.js",
+    "test": "npm run test:extract && npm run test:chat"
   },
   "keywords": [
     "resume",
@@ -24,6 +25,7 @@
     "@upstash/vector": "^1.2.2",
     "dotenv": "^16.6.1",
     "express": "^4.18.2",
+    "groq-sdk": "^0.37.0",
     "openai": "^4.28.0"
   },
   "devDependencies": {
