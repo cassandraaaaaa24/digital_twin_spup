@@ -215,6 +215,12 @@ I'll respond naturally and conversationally to their question.`;
         requireContext: false
       },
       
+      // Technical Skills Overview
+      'skill|skills|technical|expertise|strongest': {
+        template: "I have diverse technical expertise across full-stack development. My strongest skills include web development (HTML5, CSS3, JavaScript, TypeScript), backend development (Node.js, Python, Java), API design, database management (SQL, MongoDB), and cloud architecture. I'm also experienced in AI/ML integration, security best practices, and cross-platform development. {context}",
+        requireContext: true
+      },
+      
       // Experience & Leadership
       'experience|background|career': {
         template: "I bring diverse experience across multiple roles in software development and leadership. I've led projects, mentored junior developers, and contributed to significant technical achievements. {context}",
