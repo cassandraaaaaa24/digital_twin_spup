@@ -1,0 +1,36 @@
+{
+  "name": "digital-twin-resume",
+  "version": "1.0.0",
+  "description": "Interactive web-based resume with AI chat and semantic search",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "upload-vectors": "node vector-upload.js",
+    "upload-vectors-test": "node vector-upload.js --test",
+    "test:extract": "node -e \"const emb = require('./embeddings'); const {resumeData} = require('./data'); console.log(JSON.stringify(emb.getExtractionStats(resumeData), null, 2))\"",
+    "test": "npm run test:extract"
+  },
+  "keywords": [
+    "resume",
+    "digital-twin",
+    "ai-chat",
+    "semantic-search",
+    "upstash"
+  ],
+  "author": "Tashanda Chealsy A. Antonio",
+  "license": "MIT",
+  "dependencies": {
+    "@upstash/vector": "^1.2.2",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "openai": "^4.28.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}
