@@ -118,6 +118,14 @@ class ChatService {
    * Build prompt with context
    */
   static buildContextPrompt(message, context) {
+    const lowerMessage = message.toLowerCase();
+    
+    // Check if this is a personal question where resume context shouldn't take priority
+    const personalQuestionPatterns = ['color', 'favorite', 'hobby', 'free time', 'do.*you.*like', 'music', 'food', 'inspired'];
+    const isPersonalQuestion = personalQuestionPatterns.some(pattern => 
+      new RegExp(pattern, 'i').test(lowerMessage)
+    );
+
     const contextText = (context && context.length > 0)
       ? context
           .slice(0, 5)  // Limit to top 5 results
@@ -128,6 +136,16 @@ class ChatService {
 
     if (!contextText) {
       return message;
+    }
+
+    if (isPersonalQuestion) {
+      // For personal questions, keep context but prioritize answering the actual question
+      return `Someone asked me: "${message}"
+
+I have some relevant background info:
+${contextText}
+
+But I should answer their question directly and authentically, using my personality (sharing my genuine preferences and interests), and only mentioning background info if it's relevant to their question.`;
     }
 
     return `Some relevant info from my background:
