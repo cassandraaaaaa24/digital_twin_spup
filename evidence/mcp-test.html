@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Server Testing Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    header p {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .status-bar {
+      background: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #4CAF50;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .tool-card {
+      background: white;
+      border-radius: 8px;
+      padding: 25px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+    }
+
+    .tool-card h3 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-size: 1.3em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-icon {
+      font-size: 1.5em;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 500;
+      font-size: 0.9em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.95em;
+      font-family: 'Courier New', monospace;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-size: 0.85em;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.85em;
+      flex: 0.5;
+    }
+
+    .results-section {
+      background: white;
+      border-radius: 8px;
+      padding: 25px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    .results-section h4 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.1em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-container {
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .result-container.success {
+      border-left-color: #4CAF50;
+    }
+
+    .result-container.error {
+      border-left-color: #f44336;
+      color: #f44336;
+    }
+
+    .result-container.loading {
+      border-left-color: #FFC107;
+    }
+
+    .json-display {
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      background: #f0f0f0;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .tab-btn:hover {
+      border-color: #667eea;
+    }
+
+    .example-preset {
+      background: #f0f0f0;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      cursor: pointer;
+      display: inline-block;
+      margin: 5px 5px 5px 0;
+      transition: all 0.2s;
+    }
+
+    .example-preset:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .description {
+      color: #666;
+      font-size: 0.9em;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .note {
+      background: #fff3cd;
+      border-left: 4px solid #FFC107;
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 0.9em;
+      color: #856404;
+    }
+
+    .success-badge {
+      display: inline-block;
+      background: #4CAF50;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 0.8em;
+      margin-left: 10px;
+    }
+
+    .error-badge {
+      display: inline-block;
+      background: #f44336;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 0.8em;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>🚀 MCP Server Testing Dashboard</h1>
+      <p>Test Digital Twin Resume MCP Tools</p>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <span>MCP Server: <strong>Ready</strong></span>
+      </div>
+      <div>
+        <strong>Port:</strong> 4000 | <strong>Tools:</strong> 4 Available
+      </div>
+    </div>
+
+    <!-- Tool Cards -->
+    <div class="tools-grid">
+      <!-- Tool 1: Search Resume -->
+      <div class="tool-card">
+        <h3><span class="tool-icon">🔍</span> search_resume</h3>
+        <p class="description">Search the resume for relevant information using semantic search</p>
+        
+        <div class="form-group">
+          <label>Search Query *</label>
+          <input type="text" id="search-query" placeholder="e.g., python skills, leadership experience">
+          <div style="margin-top: 8px;">
+            Examples:
+            <div class="example-preset" onclick="setQuery('python programming skills')">Python</div>
+            <div class="example-preset" onclick="setQuery('leadership experience')">Leadership</div>
+            <div class="example-preset" onclick="setQuery('database technologies')">Database</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Results Limit</label>
+          <input type="number" id="search-limit" value="5" min="1" max="20">
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="testSearch()">Execute Search</button>
+          <button class="btn-secondary btn-small" onclick="clearSearch()">Clear</button>
+        </div>
+
+        <div class="results-section">
+          <h4>Results <span id="search-status"></span></h4>
+          <div id="search-results" class="result-container">Waiting for results...</div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Query with Context -->
+      <div class="tool-card">
+        <h3><span class="tool-icon">🎯</span> query_with_context</h3>
+        <p class="description">Query the resume and get detailed context about results with similarity filtering</p>
+        
+        <div class="form-group">
+          <label>Query *</label>
+          <input type="text" id="context-query" placeholder="e.g., what are your cloud skills?">
+          <div style="margin-top: 8px;">
+            Examples:
+            <div class="example-preset" onclick="setContextQuery('cloud architecture')">Cloud</div>
+            <div class="example-preset" onclick="setContextQuery('team collaboration')">Collaboration</div>
+            <div class="example-preset" onclick="setContextQuery('project management')">Projects</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Results Limit</label>
+          <input type="number" id="context-limit" value="3" min="1" max="20">
+        </div>
+
+        <div class="form-group">
+          <label>Similarity Threshold</label>
+          <input type="number" id="context-threshold" value="0.5" min="0" max="1" step="0.05">
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="testContextQuery()">Execute Query</button>
+          <button class="btn-secondary btn-small" onclick="clearContext()">Clear</button>
+        </div>
+
+        <div class="results-section">
+          <h4>Results <span id="context-status"></span></h4>
+          <div id="context-results" class="result-container">Waiting for results...</div>
+        </div>
+      </div>
+
+      <!-- Tool 3: Get Index Stats -->
+      <div class="tool-card">
+        <h3><span class="tool-icon">📊</span> get_index_stats</h3>
+        <p class="description">Get statistics about the resume vector index configuration</p>
+        
+        <div class="note">
+          This tool requires no parameters. It will return information about the Upstash vector index dimensions, models, and configuration.
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="testGetStats()">Get Statistics</button>
+          <button class="btn-secondary btn-small" onclick="clearStats()">Clear</button>
+        </div>
+
+        <div class="results-section">
+          <h4>Index Statistics <span id="stats-status"></span></h4>
+          <div id="stats-results" class="result-container">Waiting for results...</div>
+        </div>
+      </div>
+
+      <!-- Tool 4: Ingest Resume -->
+      <div class="tool-card">
+        <h3><span class="tool-icon">📥</span> ingest_resume</h3>
+        <p class="description">Ingest resume data into the vector database</p>
+        
+        <div class="note">
+          ⚠️ This tool uploads resume data to Upstash. Minimum JSON object required with resume sections.
+        </div>
+
+        <div class="form-group">
+          <label>Resume Data (JSON) *</label>
+          <textarea id="ingest-data" placeholder='{"personal": {...}, "skills": {...}, ...}'></textarea>
+          <div style="margin-top: 8px;">
+            <button class="btn-secondary btn-small" onclick="loadSampleData()">Load Sample</button>
+            <button class="btn-secondary btn-small" onclick="minifyJSON()">Minify</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Batch Size</label>
+          <input type="number" id="ingest-batch-size" value="25" min="1" max="100">
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" onclick="testIngest()">Start Ingestion</button>
+          <button class="btn-secondary btn-small" onclick="clearIngest()">Clear</button>
+        </div>
+
+        <div class="results-section">
+          <h4>Ingestion Status <span id="ingest-status"></span></h4>
+          <div id="ingest-results" class="result-container">Waiting for ingestion...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Results Section -->
+    <div style="background: white; border-radius: 8px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+      <h3 style="color: #333; margin-bottom: 15px;">📋 Request/Response Log</h3>
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('all')">All</button>
+        <button class="tab-btn" onclick="switchTab('success')">Success</button>
+        <button class="tab-btn" onclick="switchTab('error')">Errors</button>
+        <button class="tab-btn" onclick="clearAllLogs()">Clear Log</button>
+      </div>
+      <div id="global-log" class="result-container" style="max-height: 400px;">
+        Ready to log requests and responses...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let logEntries = [];
+    let currentLogFilter = 'all';
+
+    // ========== HELPERS ==========
+
+    function log(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      const entry = {
+        timestamp,
+        message,
+        type,
+        fullText: `[${timestamp}] ${type.toUpperCase()}: ${message}`
+      };
+      logEntries.unshift(entry);
+      updateGlobalLog();
+    }
+
+    function updateGlobalLog() {
+      const filtered = logEntries.filter(e => 
+        currentLogFilter === 'all' || e.type === currentLogFilter
+      );
+      const logText = filtered.map(e => e.fullText).join('\n');
+      document.getElementById('global-log').textContent = logText || 'No entries...';
+    }
+
+    function switchTab(tab) {
+      currentLogFilter = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      updateGlobalLog();
+    }
+
+    function clearAllLogs() {
+      logEntries = [];
+      updateGlobalLog();
+    }
+
+    function formatJSON(obj) {
+      return JSON.stringify(obj, null, 2);
+    }
+
+    function showResults(elementId, data, isError = false) {
+      const element = document.getElementById(elementId);
+      element.textContent = formatJSON(data);
+      element.className = `result-container ${isError ? 'error' : 'success'}`;
+    }
+
+    function setQuery(query) {
+      document.getElementById('search-query').value = query;
+    }
+
+    function setContextQuery(query) {
+      document.getElementById('context-query').value = query;
+    }
+
+    // ========== SEARCH TOOL ==========
+
+    async function testSearch() {
+      const query = document.getElementById('search-query').value;
+      const limit = parseInt(document.getElementById('search-limit').value);
+
+      if (!query) {
+        alert('Please enter a search query');
+        return;
+      }
+
+      showLoading('search-results');
+      document.getElementById('search-status').innerHTML = '<span class="loading-spinner"></span>';
+
+      try {
+        log(`Searching for: "${query}" (limit: ${limit})`, 'info');
+
+        // Call local MCP server (or REST API)
+        const response = await callMCPTool('search_resume', { query, limit });
+
+        log(`Search successful: ${response.resultCount} results found`, 'success');
+        showResults('search-results', response);
+        document.getElementById('search-status').innerHTML = '<span class="success-badge">✓ Success</span>';
+      } catch (error) {
+        log(`Search error: ${error.message}`, 'error');
+        showResults('search-results', { error: error.message }, true);
+        document.getElementById('search-status').innerHTML = '<span class="error-badge">✗ Error</span>';
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('search-query').value = '';
+      document.getElementById('search-results').textContent = 'Waiting for results...';
+      document.getElementById('search-results').className = 'result-container';
+      document.getElementById('search-status').innerHTML = '';
+    }
+
+    // ========== CONTEXT QUERY TOOL ==========
+
+    async function testContextQuery() {
+      const query = document.getElementById('context-query').value;
+      const limit = parseInt(document.getElementById('context-limit').value);
+      const threshold = parseFloat(document.getElementById('context-threshold').value);
+
+      if (!query) {
+        alert('Please enter a query');
+        return;
+      }
+
+      showLoading('context-results');
+      document.getElementById('context-status').innerHTML = '<span class="loading-spinner"></span>';
+
+      try {
+        log(`Querying with context: "${query}" (threshold: ${threshold})`, 'info');
+
+        const response = await callMCPTool('query_with_context', { 
+          query, 
+          limit, 
+          similarityThreshold: threshold 
+        });
+
+        log(`Query successful: ${response.resultCount} relevant results`, 'success');
+        showResults('context-results', response);
+        document.getElementById('context-status').innerHTML = '<span class="success-badge">✓ Success</span>';
+      } catch (error) {
+        log(`Query error: ${error.message}`, 'error');
+        showResults('context-results', { error: error.message }, true);
+        document.getElementById('context-status').innerHTML = '<span class="error-badge">✗ Error</span>';
+      }
+    }
+
+    function clearContext() {
+      document.getElementById('context-query').value = '';
+      document.getElementById('context-results').textContent = 'Waiting for results...';
+      document.getElementById('context-results').className = 'result-container';
+      document.getElementById('context-status').innerHTML = '';
+    }
+
+    // ========== STATS TOOL ==========
+
+    async function testGetStats() {
+      showLoading('stats-results');
+      document.getElementById('stats-status').innerHTML = '<span class="loading-spinner"></span>';
+
+      try {
+        log('Fetching index statistics...', 'info');
+
+        const response = await callMCPTool('get_index_stats', {});
+
+        log('Statistics retrieved successfully', 'success');
+        showResults('stats-results', response);
+        document.getElementById('stats-status').innerHTML = '<span class="success-badge">✓ Success</span>';
+      } catch (error) {
+        log(`Stats error: ${error.message}`, 'error');
+        showResults('stats-results', { error: error.message }, true);
+        document.getElementById('stats-status').innerHTML = '<span class="error-badge">✗ Error</span>';
+      }
+    }
+
+    function clearStats() {
+      document.getElementById('stats-results').textContent = 'Waiting for results...';
+      document.getElementById('stats-results').className = 'result-container';
+      document.getElementById('stats-status').innerHTML = '';
+    }
+
+    // ========== INGEST TOOL ==========
+
+    async function testIngest() {
+      const dataText = document.getElementById('ingest-data').value;
+      const batchSize = parseInt(document.getElementById('ingest-batch-size').value);
+
+      if (!dataText) {
+        alert('Please provide resume data');
+        return;
+      }
+
+      try {
+        const resumeData = JSON.parse(dataText);
+        log(`Starting ingestion (batch size: ${batchSize})...`, 'info');
+
+        showLoading('ingest-results');
+        document.getElementById('ingest-status').innerHTML = '<span class="loading-spinner"></span>';
+
+        const response = await callMCPTool('ingest_resume', { resumeData, batchSize });
+
+        log(`Ingestion complete: ${response.successfulUploads} successful uploads`, 'success');
+        showResults('ingest-results', response);
+        document.getElementById('ingest-status').innerHTML = '<span class="success-badge">✓ Complete</span>';
+      } catch (error) {
+        log(`Ingest error: ${error.message}`, 'error');
+        showResults('ingest-results', { error: error.message }, true);
+        document.getElementById('ingest-status').innerHTML = '<span class="error-badge">✗ Error</span>';
+      }
+    }
+
+    function clearIngest() {
+      document.getElementById('ingest-data').value = '';
+      document.getElementById('ingest-results').textContent = 'Waiting for ingestion...';
+      document.getElementById('ingest-results').className = 'result-container';
+      document.getElementById('ingest-status').innerHTML = '';
+    }
+
+    function loadSampleData() {
+      const sample = {
+        personal: {
+          name: "Tashanda Chealsy A. Antonio",
+          email: "chealsy@example.com",
+          title: "Full Stack Developer"
+        },
+        skills: {
+          technical: ["Python", "JavaScript", "SQL"],
+          languages: ["English", "Tagalog"]
+        }
+      };
+      document.getElementById('ingest-data').value = formatJSON(sample);
+    }
+
+    function minifyJSON() {
+      try {
+        const data = JSON.parse(document.getElementById('ingest-data').value);
+        document.getElementById('ingest-data').value = JSON.stringify(data);
+      } catch (error) {
+        alert('Invalid JSON: ' + error.message);
+      }
+    }
+
+    // ========== MCP TOOL CALLER ==========
+
+    async function callMCPTool(toolName, args) {
+      // Try to call MCP server endpoint
+      try {
+        // First attempt: Local MCP HTTP wrapper (if available)
+        const response = await fetch('http://localhost:4000/api/tool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tool: toolName, args })
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (e1) {
+        try {
+          // Fallback: REST API on port 3000
+          console.log('MCP server not available, trying REST API...');
+
+          if (toolName === 'search_resume') {
+            const res = await fetch('http://localhost:3000/api/search', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ query: args.query, limit: args.limit })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+          } else if (toolName === 'query_with_context') {
+            const res = await fetch('http://localhost:3000/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ 
+                message: args.query, 
+                includeContext: true,
+                contextLimit: args.limit
+              })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return {
+              success: true,
+              resultCount: data.context ? data.context.length : 0,
+              reply: data.reply,
+              context: data.context
+            };
+          } else {
+            throw new Error(`Tool ${toolName} not available via REST API`);
+          }
+        } catch (e2) {
+          throw new Error(`MCP Server unavailable. Make sure it's running on port 4000 or 3000. Error: ${e2.message}`);
+        }
+      }
+    }
+
+    function showLoading(elementId) {
+      const element = document.getElementById(elementId);
+      element.textContent = 'Loading...';
+      element.className = 'result-container loading';
+    }
+
+    // ========== INITIALIZATION ==========
+
+    document.addEventListener('DOMContentLoaded', () => {
+      log('Dashboard initialized. Ready to test MCP tools.', 'info');
+      log('Ensure MCP server is running on port 4000 or REST API on port 3000', 'info');
+    });
+  </script>
+</body>
+</html>
