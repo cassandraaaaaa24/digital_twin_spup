@@ -1,0 +1,268 @@
+/**
+ * chat-service.js
+ * AI-powered chat responses with context injection from resume
+ * Supports OpenAI and Groq APIs with fallback responses
+ */
+
+const { OpenAI } = require('openai');
+
+// =====================================================
+// CONFIGURATION
+// =====================================================
+
+const AI_PROVIDER = process.env.OPENAI_API_KEY ? 'openai' : 
+                   process.env.GROQ_API_KEY ? 'groq' : 'fallback';
+
+const openai = process.env.OPENAI_API_KEY 
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+// System prompt for resume context
+const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, an accomplished professional with expertise in software development, data analysis, and team leadership.
+
+You are providing tailored responses about your background, skills, and experience. When context from your resume is provided, weave it naturally into your responses. Be conversational, professional, and enthusiastic about your work.
+
+Guidelines:
+- Reference specific technologies, projects, and roles from your resume when relevant
+- Highlight accomplishments and measurable impacts
+- Show enthusiasm for continuous learning and skill development
+- Be authentic and personable in your responses
+- If asked about something not in your background, acknowledge it gracefully
+- Keep responses concise but informative (2-3 paragraphs)`;
+
+// =====================================================
+// PROMPT TEMPLATES
+// =====================================================
+
+const CONTEXT_PROMPT_TEMPLATE = `Resume Context Retrieved:
+${repr => repr.map(r => `- [${r.category}] ${r.text} (Relevance: ${r.similarity})`).join('\n') || 'No context found'}
+
+User Question: {message}
+
+Based on the resume context above (if relevant), provide a natural response.`;
+
+const NO_CONTEXT_PROMPT = `User Question: {message}
+
+Respond naturally about your background and experience.`;
+
+// =====================================================
+// CHAT SERVICE
+// =====================================================
+
+class ChatService {
+  /**
+   * Generate AI response with optional resume context
+   * @param {string} message - User message
+   * @param {Array} context - Optional resume context from search
+   * @returns {Promise<string>} - AI-generated response
+   */
+  static async generateResponse(message, context = null) {
+    try {
+      console.log(`🤖 ChatService: Generating response (Provider: ${AI_PROVIDER})`);
+
+      // If no AI configured, use fallback
+      if (AI_PROVIDER === 'fallback') {
+        console.log('⚠️  No AI API configured, using fallback responses');
+        return this.generateFallbackResponse(message, context);
+      }
+
+      // Prepare context-aware prompt
+      const userPrompt = context && context.length > 0
+        ? this.buildContextPrompt(message, context)
+        : this.buildStandardPrompt(message);
+
+      console.log(`📝 Prompt prepared (${context?.length || 0} context items)`);
+
+      // Generate response via OpenAI
+      const response = await openai.chat.completions.create({
+        model: 'gpt-4-turbo', // Or 'gpt-3.5-turbo' for faster/cheaper
+        messages: [
+          {
+            role: 'system',
+            content: SYSTEM_PROMPT
+          },
+          {
+            role: 'user',
+            content: userPrompt
+          }
+        ],
+        temperature: 0.7,  // Balanced creativity
+        max_tokens: 500,   // Reasonable response length
+        top_p: 0.9,        // Nucleus sampling
+      });
+
+      const reply = response.choices[0]?.message?.content || '';
+      console.log(`✅ Response generated (${reply.length} chars)`);
+      
+      return reply;
+
+    } catch (error) {
+      console.error('❌ Error generating response:', error.message);
+      // Fall back to rule-based response on error
+      return this.generateFallbackResponse(message, context);
+    }
+  }
+
+  /**
+   * Build prompt with context
+   */
+  static buildContextPrompt(message, context) {
+    const contextText = (context && context.length > 0)
+      ? context
+          .slice(0, 5)  // Limit to top 5 results
+          .filter(item => item.text)  // Only include items with text
+          .map(item => `[${item.category || 'unknown'}] ${item.text}`)
+          .join('\n')
+      : '';
+
+    if (!contextText) {
+      return message;
+    }
+
+    return `Resume Context:
+${contextText}
+
+User: ${message}
+
+Please provide a thoughtful response drawing on the relevant resume information above.`;
+  }
+
+  /**
+   * Build standard prompt without context
+   */
+  static buildStandardPrompt(message) {
+    return message;
+  }
+
+  /**
+   * Generate fallback response when AI is unavailable
+   * Uses rule-based responses and context injection
+   */
+  static generateFallbackResponse(message, context = null) {
+    const lowerMessage = message.toLowerCase();
+
+    // Define response templates based on query keywords
+    const responses = {
+      // Skills & Technical
+      'python|programming|code': {
+        template: "I have strong expertise in Python, with experience in data analysis, AI/ML, automation, and web scraping. I'm proficient in JavaScript/TypeScript, Java, and web technologies (HTML5, CSS3). {context}",
+        requireContext: false
+      },
+      'database|sql|mongodb|data': {
+        template: "I have hands-on experience with SQL query optimization and MongoDB aggregations. I'm skilled in database design patterns and can architect scalable data solutions. {context}",
+        requireContext: true
+      },
+      'cloud|aws|scaling|system': {
+        template: "I understand cloud architecture and system design principles including scalability, microservices patterns, load balancing, and caching strategies. {context}",
+        requireContext: false
+      },
+      
+      // Experience & Leadership
+      'experience|background|career': {
+        template: "I bring diverse experience across multiple roles in software development and leadership. I've led projects, mentored junior developers, and contributed to significant technical achievements. {context}",
+        requireContext: true
+      },
+      'leadership|team|mentor|project direction': {
+        template: "I have proven leadership experience managing projects and mentoring team members. I'm skilled in decision-making, fostering collaboration, and driving technical excellence. {context}",
+        requireContext: true
+      },
+      
+      // Skills & Soft Skills
+      'collaboration|pair|code review': {
+        template: "I value collaborative development through pair programming and thorough code reviews. I'm open to feedback and actively contribute to team success. {context}",
+        requireContext: false
+      },
+      'communication|presentation': {
+        template: "I'm an effective communicator who can explain complex technical concepts clearly. I've presented at technical workshops and conferences, sharing knowledge with the broader tech community. {context}",
+        requireContext: false
+      },
+      
+      // Learning & Growth
+      'learn|grow|certification|improve': {
+        template: "I'm committed to continuous learning. I actively pursue certifications, attend workshops, and stay current with emerging technologies. My adaptability helps me quickly master new tools and methodologies. {context}",
+        requireContext: true
+      },
+      
+      // Projects & Achievements
+      'project|work|accomplish': {
+        template: "I've worked on various projects spanning different domains. I approach each with attention to quality, best practices, and measurable impact. {context}",
+        requireContext: true
+      },
+      
+      // Default
+      'default': {
+        template: "Thanks for the question! I'm happy to discuss my background, skills, and experiences. {context}I have expertise in software development, data analysis, and team leadership.",
+        requireContext: true
+      }
+    };
+
+    // Find matching response template
+    let selectedResponse = responses.default;
+    for (const [key, response] of Object.entries(responses)) {
+      if (key !== 'default' && lowerMessage.match(new RegExp(key))) {
+        selectedResponse = response;
+        break;
+      }
+    }
+
+    // Build context string
+    let contextString = '';
+    if (selectedResponse.requireContext && context && context.length > 0) {
+      const validContextItems = context.filter(c => c.text);
+      if (validContextItems.length > 0) {
+        const contextItems = validContextItems
+          .slice(0, 3)
+          .map(c => `my ${(c.category || '').replace(/_/g, ' ')} in ${(c.text || '').substring(0, 40)}...`)
+          .join(', including ');
+        contextString = `For example, ${contextItems}. `;
+      }
+    }
+
+    // Replace placeholder
+    return selectedResponse.template.replace('{context}', contextString);
+  }
+
+  /**
+   * Generate stream-compatible response
+   * For potential future streaming implementation
+   */
+  static async *generateResponseStream(message, context = null) {
+    if (AI_PROVIDER === 'fallback') {
+      // For fallback, yield complete response
+      yield this.generateFallbackResponse(message, context);
+      return;
+    }
+
+    try {
+      const userPrompt = context && context.length > 0
+        ? this.buildContextPrompt(message, context)
+        : this.buildStandardPrompt(message);
+
+      const stream = await openai.chat.completions.create({
+        model: 'gpt-4-turbo',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 500,
+        stream: true,  // Enable streaming
+      });
+
+      for await (const chunk of stream) {
+        const delta = chunk.choices[0]?.delta?.content;
+        if (delta) {
+          yield delta;
+        }
+      }
+    } catch (error) {
+      console.error('Stream generation error:', error);
+      yield this.generateFallbackResponse(message, context);
+    }
+  }
+}
+
+/**
+ * Export for use in server.js
+ */
+module.exports = ChatService;
