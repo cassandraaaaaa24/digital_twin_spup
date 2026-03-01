@@ -28,6 +28,17 @@ const app = express();
 app.use(express.json());
 app.use(express.static('public'));
 
+// Enable CORS for all origins
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 // For serving index.html in development
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
