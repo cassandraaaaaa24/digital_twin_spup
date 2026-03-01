@@ -1043,10 +1043,10 @@
       
       grid.innerHTML = certifications.map(cert => `
         <div class="cert-card">
-          <div class="cert-title">${escapeHtml(cert.name || 'N/A')}</div>
-          <div class="cert-org">${escapeHtml(cert.organization || 'N/A')}</div>
+          <div class="cert-title">${escapeHtml(cert.title || 'N/A')}</div>
+          <div class="cert-org">${escapeHtml(cert.org || 'N/A')}</div>
           <div class="cert-date">${escapeHtml(cert.date || 'N/A')}</div>
-          ${cert.description ? `<div class="cert-desc">${escapeHtml(cert.description)}</div>` : ''}
+          ${cert.desc ? `<div class="cert-desc">${escapeHtml(cert.desc)}</div>` : ''}
           ${cert.credentialId ? `<div class="cert-desc"><strong>Credential:</strong> ${escapeHtml(cert.credentialId)}</div>` : ''}
         </div>
       `).join('');
@@ -1061,8 +1061,8 @@
         <div class="affiliation-card">
           <div class="affiliation-role">${escapeHtml(aff.role || 'N/A')}</div>
           <div class="affiliation-org">${escapeHtml(aff.organization || 'N/A')}</div>
-          <div class="affiliation-period">${escapeHtml(aff.joinDate || 'N/A')}</div>
-          ${aff.description ? `<div class="affiliation-desc">${escapeHtml(aff.description)}</div>` : ''}
+          <div class="affiliation-period">${escapeHtml(aff.period || 'N/A')}</div>
+          ${aff.desc ? `<div class="affiliation-desc">${escapeHtml(aff.desc)}</div>` : ''}
         </div>
       `).join('');
     }
@@ -1072,18 +1072,32 @@
       const container = document.getElementById('skills-container');
       const skills = resumeData.skills || {};
       
-      container.innerHTML = Object.entries(skills).map(([category, items]) => `
-        <div class="skill-category">
-          <div class="skill-category-title">🎯 ${escapeHtml(category.replace(/([A-Z])/g, ' $1').trim())}</div>
-          <div class="skill-items">
-            ${Array.isArray(items) ? items.map(skill => `
+      container.innerHTML = Object.entries(skills).map(([category, items]) => {
+        let itemsHtml = '';
+        if (Array.isArray(items)) {
+          itemsHtml = items.map(skill => {
+            // Handle different skill item structures
+            let displayName = skill.name || skill.area || skill.lang || skill.system || skill.skill || 'N/A';
+            let displayDetails = skill.details || skill.examples || skill.useCases || skill.description || skill.features || skill.proficiency || '';
+            
+            return `
               <div class="skill-item">
-                <div class="skill-name">${escapeHtml(skill.name || 'N/A')}</div>
+                <div class="skill-name">${escapeHtml(displayName)}</div>
+                ${displayDetails ? `<div class="skill-details">${escapeHtml(displayDetails)}</div>` : ''}
               </div>
-            `).join('') : ''}
+            `;
+          }).join('');
+        }
+        
+        return `
+          <div class="skill-category">
+            <div class="skill-category-title">🎯 ${escapeHtml(category)}</div>
+            <div class="skill-items">
+              ${itemsHtml}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function formatDate(dateString) {

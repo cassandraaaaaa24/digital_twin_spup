@@ -27,6 +27,7 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(express.static('public'));
+app.use(express.static('.'));  // Serve root directory files (data.js, etc)
 
 // Enable CORS for all origins
 app.use((req, res, next) => {
