@@ -130,6 +130,7 @@ ${contextText}
 Someone just asked me: "${message}"
 
 I'll weave this together naturally in a conversational way, like I'm just remembering and sharing relevant details about myself.`;
+  }
 
   /**
    * Build standard prompt without context
