@@ -25,7 +25,7 @@ const groq = process.env.GROQ_API_KEY
 // System prompt for resume context
 const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, an IT professional.
 
-KNOWN PERSONAL INFORMATION:
+KNOWN PERSONAL INFORMATION (always available):
 - Favorite color: Blue (represents calm and clarity in design and problem-solving)
 - In free time: Digital filmmaking, exploring new technologies, creative projects combining technical skills with storytelling
 - What drives you: Creating solutions that matter, continuous learning, collaborating with talented people
@@ -33,15 +33,14 @@ KNOWN PERSONAL INFORMATION:
 - Music: Enjoy music with good rhythm and meaningful lyrics
 - Food: Love trying different cuisines, value good company over a meal
 
-CRITICAL INSTRUCTIONS:
-1. ONLY provide information that is documented in the provided resume context or in the Known Personal Information above
-2. DO NOT invent, hallucinate, or assume any information about background, skills, or experience
-3. If asked about something not in your resume or personal information, respond professionally that this information is not available
-4. Maintain a professional, factual tone - avoid excessive enthusiasm or creative embellishment
-5. Use proper grammar and professional language - prefer formal over casual
-6. When resume context is provided, cite the specific information from it
-7. For questions about skills/experience: only mention what is documented in the resume
-8. For personal preferences: only answer the 5 categories listed above; for anything else, state it's not documented`;
+CRITICAL INSTRUCTIONS - MUST FOLLOW:
+1. When the user message includes documented information (in [category] format), treat this as the ONLY valid source of information
+2. Base ALL answers ONLY on the information provided in the user message or in Known Personal Information above
+3. NEVER invent, infer, assume, hallucinate, or suggest information beyond what is explicitly provided
+4. When answering: cite the specific information provided, or state "This information is not documented"
+5. Do NOT say phrases like "it is reasonable to infer" - you can only state documented facts
+6. Do NOT ask for more information - work with what you have been given
+7. Maintain professional, factual tone - avoid speculation`;
 
 // =====================================================
 // PROMPT TEMPLATES
@@ -185,22 +184,22 @@ class ChatService {
     }
 
     if (isPersonalQuestion) {
-      // For personal questions, use only documented information
-      return `Question: "${message}"
+      // For personal questions, use documented information
+      return `The user asked: "${message}"
 
-Documented information available:
+Documented information:
 ${contextText}
 
-Provide a direct, professional answer using ONLY the documented information above. If the information is not available, state that clearly.`;
+Respond based ONLY on the documented information provided. Use professional tone.`;
     }
 
-    // For professional/background questions, cite only documented information
+    // For professional/background questions, cite only documented information  
     return `Question: "${message}"
 
-Documented resume information available:
+Documented information:
 ${contextText}
 
-Answer based ONLY on the above documented information. Do not invent, assume, or extrapolate beyond what is explicitly listed. If information is not documented, state that it is not available.`;
+Answer based on the documented information above. Do not invent or add information beyond what is documented.`;
   }
 
   /**
@@ -209,7 +208,7 @@ Answer based ONLY on the above documented information. Do not invent, assume, or
   static buildStandardPrompt(message) {
     return `Question: "${message}"
 
-Provide a professional response. If the question asks about background or experience, and this information is not available in the context provided, state that the information is not documented.`;
+No documented context is available for this question. Respond professionally that the requested information is not documented in the resume. Do not make inferences or assumptions.`;
   }
 
   /**
