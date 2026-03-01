@@ -22,8 +22,9 @@ const crypto = require('crypto');
 /**
  * Generate a sparse vector representation of text
  * Uses BM25-like tokenization with stopword filtering
+ * Upstash expects { indices: number[], values: number[] } format
  * @param {string} text - Input text to vectorize
- * @returns {object} Sparse vector with indices and values
+ * @returns {object} Sparse vector with indices and values arrays
  */
 function generateSparseVector(text) {
   const stopwords = new Set([
@@ -45,6 +46,10 @@ function generateSparseVector(text) {
       return cleaned.length > 2 && !stopwords.has(cleaned);
     });
 
+  if (tokens.length === 0) {
+    return { indices: [], values: [] };
+  }
+
   // Count token frequencies
   const tokenFreq = {};
   tokens.forEach(token => {
@@ -52,18 +57,28 @@ function generateSparseVector(text) {
   });
 
   // Hash tokens to indices in 1024-dimensional space
-  const indices = [];
-  const values = [];
+  const indexValueMap = {}; // To avoid duplicate indices
   const dimension = 1024;
 
   Object.entries(tokenFreq).forEach(([token, freq]) => {
     // Hash token to index
     const hash = crypto.createHash('md5').update(token).digest();
-    const index = (hash.readUInt32BE(0) % dimension);
+    const index = hash.readUInt32BE(0) % dimension;
     
-    indices.push(index);
-    values.push(Math.min(freq, 255)); // Cap frequency at 255
+    // Normalize frequency
+    const normalizedValue = Math.min(Math.max(freq / tokens.length, 0.1), 1.0);
+    
+    // Use max frequency if index already exists
+    if (indexValueMap[index]) {
+      indexValueMap[index] = Math.max(indexValueMap[index], normalizedValue);
+    } else {
+      indexValueMap[index] = normalizedValue;
+    }
   });
+
+  // Convert to arrays
+  const indices = Object.keys(indexValueMap).map(k => parseInt(k)).sort((a, b) => a - b);
+  const values = indices.map(idx => indexValueMap[idx]);
 
   return {
     indices,
@@ -347,25 +362,28 @@ function extractResumeSections(resumeData) {
 
 /**
  * Prepare documents for Upstash indexing
- * Combines text content with sparse vector representation
+ * Combines text content with dense vector representation
  * @param {object} resumeData - Resume data object
  * @returns {array} Array of documents ready for upsertion
  */
 function prepareDocumentsForUpstash(resumeData) {
   const sections = extractResumeSections(resumeData);
 
-  return sections.map(section => ({
-    id: section.id,
-    vector: generateSparseVector(section.text),
-    metadata: {
-      category: section.category,
-      text: section.text,
-      textPreview: section.textPreview,
-      source: 'resume',
-      dateAdded: new Date().toISOString(),
-      version: '1.0'
-    }
-  }));
+  return sections.map(section => {
+    const vector = generateSparseVector(section.text);
+    return {
+      id: section.id,
+      vector: vector, // Dense vector as float array
+      metadata: {
+        category: section.category,
+        text: section.text,
+        textPreview: section.textPreview,
+        source: 'resume',
+        dateAdded: new Date().toISOString(),
+        version: '1.0'
+      }
+    };
+  });
 }
 
 /**
