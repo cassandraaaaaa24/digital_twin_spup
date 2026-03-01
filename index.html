@@ -63,14 +63,19 @@
       width: 120px;
       height: 120px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.3);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3em;
       margin: 0 auto 20px;
       border: 4px solid white;
       box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .hero h1 {
@@ -82,7 +87,16 @@
     .hero .title {
       font-size: 1.3em;
       opacity: 0.95;
+      margin-bottom: 10px;
+    }
+
+    .hero .capstone {
+      font-size: 1em;
+      opacity: 0.85;
       margin-bottom: 25px;
+      font-style: italic;
+      border-top: 1px solid rgba(255,255,255,0.3);
+      padding-top: 15px;
     }
 
     .profile-grid {
@@ -598,15 +612,233 @@
     ::-webkit-scrollbar-thumb:hover {
       background: var(--secondary);
     }
+
+    /* ========== TABS ========== */
+    .tab-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 40px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 15px 25px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: 600;
+      color: var(--text-light);
+      transition: all 0.3s;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== CERTIFICATIONS GRID ========== */
+    .certifications-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .cert-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+
+    .cert-card:hover {
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transform: translateY(-5px);
+    }
+
+    .cert-title {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .cert-org {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.95em;
+      margin-bottom: 5px;
+    }
+
+    .cert-date {
+      color: var(--text-light);
+      font-size: 0.9em;
+      margin-bottom: 10px;
+    }
+
+    .cert-desc {
+      color: var(--text-light);
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+
+    /* ========== AFFILIATIONS GRID ========== */
+    .affiliations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .affiliation-card {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      border-left: 4px solid var(--secondary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+
+    .affiliation-card:hover {
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transform: translateY(-5px);
+    }
+
+    .affiliation-role {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .affiliation-org {
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: 0.95em;
+      margin-bottom: 5px;
+    }
+
+    .affiliation-period {
+      color: var(--text-light);
+      font-size: 0.9em;
+      margin-bottom: 10px;
+    }
+
+    .affiliation-desc {
+      color: var(--text-light);
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+
+    /* ========== SKILLS SECTION ========== */
+    .skills-container {
+      display: grid;
+      gap: 40px;
+    }
+
+    .skill-category {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .skill-category-title {
+      font-size: 1.2em;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .skill-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .skill-item {
+      padding: 15px;
+      background: var(--light);
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .skill-name {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .skill-level {
+      font-size: 0.85em;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .skill-details {
+      font-size: 0.9em;
+      color: var(--text-light);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 880px) {
+      .tab-buttons {
+        gap: 5px;
+      }
+
+      .tab-btn {
+        padding: 12px 15px;
+        font-size: 0.9em;
+      }
+
+      .certifications-grid,
+      .affiliations-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <!-- HERO / PROFILE SECTION -->
   <div class="hero">
     <div class="hero-content">
-      <div class="profile-avatar">👩‍💻</div>
+      <div class="profile-avatar">
+        <img src="public/assets/images/Antonio_Pic.png" alt="Profile" id="profile-pic">
+      </div>
       <h1 id="profile-name">Tashanda Chealsy A. Antonio</h1>
       <div class="title">Full Stack Developer & Information Technology Student</div>
+      <div class="capstone" id="profile-capstone">Capstone Project: —</div>
       
       <div class="profile-grid">
         <div class="profile-item">
@@ -637,11 +869,37 @@
     </div>
   </div>
 
-  <!-- TIMELINE SECTION -->
+  <!-- TABBED SECTIONS -->
   <div class="container">
-    <div class="timeline-container">
+    <div class="tab-buttons">
+      <button class="tab-btn active" onclick="switchTab('events')">🎯 Events & Seminars</button>
+      <button class="tab-btn" onclick="switchTab('certifications')">📜 Certifications</button>
+      <button class="tab-btn" onclick="switchTab('affiliations')">🏢 Affiliations</button>
+      <button class="tab-btn" onclick="switchTab('skills')">🛠️ Skills</button>
+    </div>
+
+    <!-- Events & Seminars Tab -->
+    <div class="tab-content active" id="events-tab">
       <h2 class="section-title">🎯 Events & Seminars</h2>
       <div class="timeline" id="timeline"></div>
+    </div>
+
+    <!-- Certifications Tab -->
+    <div class="tab-content" id="certifications-tab">
+      <h2 class="section-title">📜 Certifications</h2>
+      <div class="certifications-grid" id="certifications-grid"></div>
+    </div>
+
+    <!-- Affiliations Tab -->
+    <div class="tab-content" id="affiliations-tab">
+      <h2 class="section-title">🏢 Affiliations</h2>
+      <div class="affiliations-grid" id="affiliations-grid"></div>
+    </div>
+
+    <!-- Skills Tab -->
+    <div class="tab-content" id="skills-tab">
+      <h2 class="section-title">🛠️ Skills</h2>
+      <div class="skills-container" id="skills-container"></div>
     </div>
   </div>
 
@@ -687,6 +945,18 @@
       console.log('🚀 Digital Twin Resume UI initialized');
     });
 
+    // ========== UTILITY FUNCTIONS ==========
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
     // ========== PROFILE SECTION ==========
     function loadProfileInfo() {
       if (typeof resumeData === 'undefined') {
@@ -703,6 +973,41 @@
       document.getElementById('profile-birthdate').textContent = personal.birthDate;
       document.getElementById('profile-citizenship').textContent = personal.citizenship;
       document.getElementById('profile-religion').textContent = personal.religion;
+      
+      // Add capstone project title
+      const capstoneProject = education?.capstone || 'Dynamic Door Security using IoT Application';
+      document.getElementById('profile-capstone').textContent = `Capstone Project: ${capstoneProject}`;
+    }
+
+    // ========== TAB SWITCHING ==========
+    function switchTab(tabName) {
+      // Hide all tabs
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+      
+      // Remove active class from all buttons
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      
+      // Show selected tab
+      const selectedTab = document.getElementById(`${tabName}-tab`);
+      if (selectedTab) {
+        selectedTab.classList.add('active');
+      }
+      
+      // Add active class to clicked button
+      event.target.classList.add('active');
+      
+      // Load content if not already loaded
+      if (tabName === 'events' && !document.getElementById('timeline').hasChildNodes()) {
+        loadTimeline();
+      } else if (tabName === 'certifications' && document.getElementById('certifications-grid').innerHTML === '') {
+        loadCertifications();
+      } else if (tabName === 'affiliations' && document.getElementById('affiliations-grid').innerHTML === '') {
+        loadAffiliations();
+      } else if (tabName === 'skills' && document.getElementById('skills-container').innerHTML === '') {
+        loadSkills();
+      }
     }
 
     // ========== TIMELINE SECTION ==========
@@ -726,6 +1031,56 @@
             <div class="timeline-title">${escapeHtml(event.title)}</div>
             <div class="timeline-venue">📍 ${escapeHtml(event.venue)}</div>
             <div class="timeline-desc">${escapeHtml(event.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== CERTIFICATIONS SECTION ==========
+    function loadCertifications() {
+      const grid = document.getElementById('certifications-grid');
+      const certifications = resumeData.certifications || [];
+      
+      grid.innerHTML = certifications.map(cert => `
+        <div class="cert-card">
+          <div class="cert-title">${escapeHtml(cert.name || 'N/A')}</div>
+          <div class="cert-org">${escapeHtml(cert.organization || 'N/A')}</div>
+          <div class="cert-date">${escapeHtml(cert.date || 'N/A')}</div>
+          ${cert.description ? `<div class="cert-desc">${escapeHtml(cert.description)}</div>` : ''}
+          ${cert.credentialId ? `<div class="cert-desc"><strong>Credential:</strong> ${escapeHtml(cert.credentialId)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ========== AFFILIATIONS SECTION ==========
+    function loadAffiliations() {
+      const grid = document.getElementById('affiliations-grid');
+      const affiliations = resumeData.affiliations || [];
+      
+      grid.innerHTML = affiliations.map(aff => `
+        <div class="affiliation-card">
+          <div class="affiliation-role">${escapeHtml(aff.role || 'N/A')}</div>
+          <div class="affiliation-org">${escapeHtml(aff.organization || 'N/A')}</div>
+          <div class="affiliation-period">${escapeHtml(aff.joinDate || 'N/A')}</div>
+          ${aff.description ? `<div class="affiliation-desc">${escapeHtml(aff.description)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ========== SKILLS SECTION ==========
+    function loadSkills() {
+      const container = document.getElementById('skills-container');
+      const skills = resumeData.skills || {};
+      
+      container.innerHTML = Object.entries(skills).map(([category, items]) => `
+        <div class="skill-category">
+          <div class="skill-category-title">🎯 ${escapeHtml(category.replace(/([A-Z])/g, ' $1').trim())}</div>
+          <div class="skill-items">
+            ${Array.isArray(items) ? items.map(skill => `
+              <div class="skill-item">
+                <div class="skill-name">${escapeHtml(skill.name || 'N/A')}</div>
+              </div>
+            `).join('') : ''}
           </div>
         </div>
       `).join('');
