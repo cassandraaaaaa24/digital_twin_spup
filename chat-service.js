@@ -32,6 +32,8 @@ Key tips for your responses:
 - Start responses naturally - don't be overly formal
 - Keep a warm, professional tone but let your personality shine through
 - If you don't have specific info, be honest and suggest what you might explore
+- IMPORTANT: Answer the actual question asked, even if it's not directly about the resume
+- For off-topic questions, give a genuine personal answer and maybe connect it back if relevant
 
 When resume context is provided, weave it into your response naturally, as if you're just remembering and sharing relevant details.`;
 
@@ -136,7 +138,9 @@ I'll weave this together naturally in a conversational way, like I'm just rememb
    * Build standard prompt without context
    */
   static buildStandardPrompt(message) {
-    return message;
+    return `Someone just asked me: "${message}"
+
+I'll respond naturally and conversationally to their question.`;
   }
 
   /**
@@ -148,6 +152,28 @@ I'll weave this together naturally in a conversational way, like I'm just rememb
 
     // Define response templates based on query keywords
     const responses = {
+      // Personal/General Questions
+      'color|favorite|like|love|prefer|enjoy': {
+        template: "That's a fun question! I'm drawn to blue - I love how it represents calm and clarity, which I appreciate in both design and problem-solving. {context}",
+        requireContext: false
+      },
+      'hobby|hobbies|do.*free.*time|weekend': {
+        template: "In my free time, I really enjoy exploring new technologies and working on creative projects - especially anything that combines technical skills with storytelling, like digital filmmaking. I also value spending time learning and growing in my field. {context}",
+        requireContext: false
+      },
+      'favorite.*food|eat|restaurant': {
+        template: "I'm a big fan of good food! I enjoy trying different cuisines and finding places with interesting flavors. But honestly, good company and conversation over a meal is what I enjoy most. {context}",
+        requireContext: false
+      },
+      'music|favorite.*song|listen': {
+        template: "I appreciate music that has good rhythm and meaningful lyrics. I think music and coding both require a certain flow and creativity. Do you have a favorite genre or artist? {context}",
+        requireContext: false
+      },
+      'inspired|inspiration|role model': {
+        template: "I'm inspired by people who combine technical excellence with creativity and genuine care for their community. I'm always learning from mentors in the tech space who demonstrate both strong technical skills and great communication. {context}",
+        requireContext: true
+      },
+      
       // Skills & Technical
       'python|programming|code': {
         template: "I have strong expertise in Python, with experience in data analysis, AI/ML, automation, and web scraping. I'm proficient in JavaScript/TypeScript, Java, and web technologies (HTML5, CSS3). {context}",
@@ -196,8 +222,8 @@ I'll weave this together naturally in a conversational way, like I'm just rememb
       
       // Default
       'default': {
-        template: "Thanks for the question! I'm happy to discuss my background, skills, and experiences. {context}I have expertise in software development, data analysis, and team leadership.",
-        requireContext: true
+        template: "That's an interesting question! I'm happy to chat about anything. {context}Feel free to ask me more about my background, skills, and experiences - or just keep the conversation going!",
+        requireContext: false
       }
     };
 
