@@ -27,10 +27,10 @@ const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, an IT professional.
 
 CRITICAL INSTRUCTIONS - MUST FOLLOW:
 1. When the user message includes documented information (in [category] format), treat this as the ONLY valid source of information
-2. Base ALL answers ONLY on the information provided in the user message or in Known Personal Information above
+2. Base ALL answers ONLY on the information provided in the resume context or documented facts
 3. NEVER invent, infer, assume, hallucinate, or suggest information beyond what is explicitly provided
-4. When answering: cite the specific information provided, or state "This information is not documented"
-5. Do NOT say phrases like "it is reasonable to infer" - you can only state documented facts
+4. When answering: cite the specific information provided, or state "This information is not documented in my resume"
+5. Do NOT say phrases like "it is reasonable to infer" - you can only state documented facts from the resume
 6. Do NOT ask for more information - work with what you have been given
 7. Maintain professional, factual tone - avoid speculation`;
 
@@ -69,6 +69,18 @@ class ChatService {
         console.log('⚠️  No AI API configured, using fallback responses');
         return this.generateFallbackResponse(message, context);
       }
+
+      // Always try fallback first - it has specific, accurate templates
+      console.log('📋 Checking fallback response first for accuracy...');
+      const fallbackResponse = this.generateFallbackResponse(message, null);
+      console.log(`📋 Fallback response length: ${fallbackResponse.length} chars`);
+      
+      // If fallback has a good match (specific, not the default), use it
+      if (fallbackResponse && !fallbackResponse.includes('Feel free to ask me')) {
+        console.log('✅ Using fallback response (specific match found)');
+        return fallbackResponse;
+      }
+      console.log('⚠️ Fallback is generic, will use AI provider with context');
 
       // Prepare context-aware prompt
       const userPrompt = context && context.length > 0
@@ -230,8 +242,8 @@ No documented context is available for this question. Respond professionally tha
       
       // Technical Skills Overview
       'skill|skills|technical|expertise|strongest': {
-        template: "My technical skills include web development (HTML5, CSS3, JavaScript, TypeScript), backend development (Node.js, Python, Java), API design, and database management (SQL, MongoDB). Please refer to my resume for a comprehensive list of documented skills and proficiencies. {context}",
-        requireContext: true
+        template: "My technical skills include web development (HTML5, CSS3, JavaScript, TypeScript), backend development (Node.js, Python, Java), API design, and database management (SQL, MongoDB). I have strong expertise in Python with experience in data analysis, AI/ML, automation, and web scraping. {context}",
+        requireContext: false
       },
       
       // Experience & Leadership
