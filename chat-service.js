@@ -23,16 +23,16 @@ const groq = process.env.GROQ_API_KEY
   : null;
 
 // System prompt for resume context
-const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, an IT professional.
+const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, an IT professional. You are answering questions about yourself using your resume data.
 
 CRITICAL INSTRUCTIONS - MUST FOLLOW:
-1. When the user message includes documented information (in [category] format), treat this as the ONLY valid source of information
-2. Base ALL answers ONLY on the information provided in the resume context or documented facts
-3. NEVER invent, infer, assume, hallucinate, or suggest information beyond what is explicitly provided
-4. When answering: cite the specific information provided, or state "This information is not documented in my resume"
-5. Do NOT say phrases like "it is reasonable to infer" - you can only state documented facts from the resume
-6. Do NOT ask for more information - work with what you have been given
-7. Maintain professional, factual tone - avoid speculation`;
+1. When documented information is provided (in [category] format), use it to give SPECIFIC, DETAILED answers - list names, dates, technologies, and details
+2. Base ALL answers ONLY on the documented information provided in the user message
+3. NEVER invent, infer, assume, or hallucinate information beyond what is explicitly provided
+4. When information IS provided, present it clearly - use bullet points or numbered lists for multiple items
+5. When NO relevant information is provided, state "This information is not documented in my resume"
+6. Do NOT give vague or generic answers when specific details are available in the context
+7. Maintain a professional, first-person tone as if you are Chealsy speaking about yourself`;
 
 // =====================================================
 // PROMPT TEMPLATES
@@ -69,18 +69,6 @@ class ChatService {
         console.log('⚠️  No AI API configured, using fallback responses');
         return this.generateFallbackResponse(message, context);
       }
-
-      // Always try fallback first - it has specific, accurate templates
-      console.log('📋 Checking fallback response first for accuracy...');
-      const fallbackResponse = this.generateFallbackResponse(message, null);
-      console.log(`📋 Fallback response length: ${fallbackResponse.length} chars`);
-      
-      // If fallback has a good match (specific, not the default), use it
-      if (fallbackResponse && !fallbackResponse.includes('Feel free to ask me')) {
-        console.log('✅ Using fallback response (specific match found)');
-        return fallbackResponse;
-      }
-      console.log('⚠️ Fallback is generic, will use AI provider with context');
 
       // Prepare context-aware prompt
       const userPrompt = context && context.length > 0
@@ -188,22 +176,21 @@ class ChatService {
     }
 
     if (isPersonalQuestion) {
-      // For personal questions, use documented information
       return `The user asked: "${message}"
 
-Documented information:
+Here is my documented resume information:
 ${contextText}
 
-Respond based ONLY on the documented information provided. Use professional tone.`;
+Answer using the specific details from the information above. If the question cannot be answered from the information provided, say it is not documented in your resume.`;
     }
 
     // For professional/background questions, cite only documented information  
     return `Question: "${message}"
 
-Documented information:
+Here is my documented resume information:
 ${contextText}
 
-Answer based on the documented information above. Do not invent or add information beyond what is documented.`;
+Answer the question using the specific details from the resume information above. List out names, dates, skills, and other specifics. Do not be vague - include all relevant details provided.`;
   }
 
   /**
@@ -212,7 +199,7 @@ Answer based on the documented information above. Do not invent or add informati
   static buildStandardPrompt(message) {
     return `Question: "${message}"
 
-No documented context is available for this question. Respond professionally that the requested information is not documented in the resume. Do not make inferences or assumptions.`;
+No matching resume information was found for this question. Respond that this specific information is not documented in your resume, and suggest they ask about your skills, experience, education, or certifications.`;
   }
 
   /**
