@@ -5,6 +5,7 @@
  */
 
 const { OpenAI } = require('openai');
+const Groq = require('groq-sdk').default || require('groq-sdk');
 
 // =====================================================
 // CONFIGURATION
@@ -15,6 +16,10 @@ const AI_PROVIDER = process.env.OPENAI_API_KEY ? 'openai' :
 
 const openai = process.env.OPENAI_API_KEY 
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+const groq = process.env.GROQ_API_KEY
+  ? new Groq({ apiKey: process.env.GROQ_API_KEY })
   : null;
 
 // System prompt for resume context
@@ -84,23 +89,67 @@ class ChatService {
 
       console.log(`📝 Prompt prepared (${context?.length || 0} context items)`);
 
-      // Generate response via OpenAI
-      const response = await openai.chat.completions.create({
-        model: 'gpt-4-turbo', // Or 'gpt-3.5-turbo' for faster/cheaper
-        messages: [
-          {
-            role: 'system',
-            content: SYSTEM_PROMPT
-          },
-          {
-            role: 'user',
-            content: userPrompt
+      // Generate response via OpenAI or Groq
+      let response;
+      
+      if (AI_PROVIDER === 'openai') {
+        response = await openai.chat.completions.create({
+          model: 'gpt-4-turbo', // Or 'gpt-3.5-turbo' for faster/cheaper
+          messages: [
+            {
+              role: 'system',
+              content: SYSTEM_PROMPT
+            },
+            {
+              role: 'user',
+              content: userPrompt
+            }
+          ],
+          temperature: 0.8,  // Slightly higher for more natural conversation
+          max_tokens: 500,   // Reasonable response length
+          top_p: 0.9,        // Nucleus sampling
+        });
+      } else if (AI_PROVIDER === 'groq') {
+        // Try multiple Groq models with fallback for compatibility
+        const groqModels = [
+          'mixtral-8x7b-32768',
+          'llama-3.1-70b-versatile',
+          'llama-3.1-8b-instant',
+        ];
+
+        let groqResponse = null;
+        let lastError = null;
+
+        for (const model of groqModels) {
+          try {
+            groqResponse = await groq.chat.completions.create({
+              model: model,
+              messages: [
+                {
+                  role: 'system',
+                  content: SYSTEM_PROMPT
+                },
+                {
+                  role: 'user',
+                  content: userPrompt
+                }
+              ],
+              temperature: 0.8,
+              max_tokens: 500,
+            });
+            console.log(`✅ Using Groq model: ${model}`);
+            response = groqResponse;
+            break;
+          } catch (modelError) {
+            lastError = modelError;
+            console.log(`⚠️  Model ${model} unavailable, trying next...`);
           }
-        ],
-        temperature: 0.8,  // Slightly higher for more natural conversation
-        max_tokens: 500,   // Reasonable response length
-        top_p: 0.9,        // Nucleus sampling
-      });
+        }
+
+        if (!groqResponse) {
+          throw new Error(`All Groq models failed. Last error: ${lastError?.message}`);
+        }
+      }
 
       const reply = response.choices[0]?.message?.content || '';
       console.log(`✅ Response generated (${reply.length} chars)`);

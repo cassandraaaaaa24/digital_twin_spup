@@ -1,11 +1,11 @@
+// Load environment variables FIRST - before any other imports
+const dotenv = require('dotenv');
+dotenv.config();
+
 const express = require('express');
 const path = require('path');
-const dotenv = require('dotenv');
 const { Index } = require('@upstash/vector');
 const ChatService = require('./chat-service');
-
-// Load environment variables
-dotenv.config();
 
 // =====================================================
 // CONFIGURATION
