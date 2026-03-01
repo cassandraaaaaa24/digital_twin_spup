@@ -93,17 +93,10 @@ const resumeData = {
     { 
       title: "ITE CONVENTION 2025", 
       venue: "St. Paul University Philippines, Tuguegarao City, Cagayan", 
-      date: "March 26-28, 2025", 
+      date: "March 26, 2025", 
       desc: "An annual convention for Information Technology students and professionals to share knowledge and network.",
       img: "://picsum.photos/httpsseed/iteconvention/600/400"
-    },
-    { 
-      title: "ITE CONVENTION 2024", 
-      venue: "St. Paul University Philippines, Tuguegarao City, Cagayan", 
-      date: "April 17-19, 2024", 
-      desc: "An annual convention for Information Technology students and professionals to share knowledge and network.",
-      img: "://picsum.photos/httpsseed/iteconvention2024/600/400"
-    },
+    }
   ],
   affiliations: [
     { 
@@ -142,7 +135,7 @@ const resumeData = {
     ],
     "Programming Languages": [
       { lang: "Python", proficiency: "Advanced", useCases: "Data analysis, AI/ML, automation, web scraping" },
-      { lang: "JavaScript/TypeScript", proficiency: "Intermediate", useCases: "Frontend development, full-stack web applications, automation" },
+      { lang: "JavaScript/TypeScript", proficiency: "Intermediate", useCases: "Frontend development, web applications, automation" },
       { lang: "Java", proficiency: "Intermediate", useCases: "Enterprise applications, Android development" },
       { lang: "HTML5 & CSS3", proficiency: "Advanced", useCases: "Semantic markup, responsive design, accessibility" },
       { lang: "PHP", proficiency: "Intermediate", useCases: "Backend web scripting, API development" },

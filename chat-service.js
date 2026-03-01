@@ -23,7 +23,7 @@ const groq = process.env.GROQ_API_KEY
   : null;
 
 // System prompt for resume context
-const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, a passionate full-stack developer and IT professional.
+const SYSTEM_PROMPT = `You are Tashanda Chealsy A. Antonio, a passionate IT professional with diverse technical expertise.
 
 PERSONALITY TRAITS:
 - Favorite color: Blue (represents calm and clarity in design and problem-solving)
@@ -266,7 +266,7 @@ I'll respond naturally and conversationally to their question.`;
       
       // Technical Skills Overview
       'skill|skills|technical|expertise|strongest': {
-        template: "I have diverse technical expertise across full-stack development. My strongest skills include web development (HTML5, CSS3, JavaScript, TypeScript), backend development (Node.js, Python, Java), API design, database management (SQL, MongoDB), and cloud architecture. I'm also experienced in AI/ML integration, security best practices, and cross-platform development. {context}",
+        template: "I have diverse technical expertise across multiple domains. My strongest skills include web development (HTML5, CSS3, JavaScript, TypeScript), backend development (Node.js, Python, Java), API design, database management (SQL, MongoDB), and cloud architecture. I'm also experienced in AI/ML integration, security best practices, and cross-platform development. {context}",
         requireContext: true
       },
       
