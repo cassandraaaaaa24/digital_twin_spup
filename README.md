@@ -1,60 +1,99 @@
 # Digital Twin Resume
 
-A modern, interactive web-based resume that replaces static PDF files with a dynamic, engaging experience. This project transforms traditional resume presentations into a fully functional single-page application with built-in chat functionality, tabbed navigation, and responsive design.
+A modern, interactive web-based resume that replaces static PDF files with a dynamic, AI-powered experience. This project transforms traditional resume presentations into a fully functional single-page application with semantic search, AI chat powered by vector context, and responsive design.
 
 ## 🎯 Project Overview
 
-**Digital Twin Resume** is a full-stack web application designed to showcase professional experience, education, certifications, and affiliations in an interactive format. Unlike static PDF resumes, this dynamic platform allows visitors to navigate content through intuitive tabs, interact through a built-in AI chat interface, and enjoy smooth animations and transitions.
+**Digital Twin Resume** is a full-stack web application designed to showcase professional experience, education, certifications, and affiliations in an interactive format. Unlike static PDF resumes, this dynamic platform allows visitors to navigate content through an intuitive chat interface, ask questions and receive AI-generated answers grounded in actual resume data via semantic vector search, and enjoy smooth animations and transitions.
 
-The application combines a lightweight frontend with a Node.js/Express backend, providing both a rich client-side experience and server-side intelligence for processing user interactions.
+The application combines a lightweight frontend with a Node.js/Express backend, Upstash Vector DB for semantic search across 115+ resume sections, and Groq/OpenAI AI providers for intelligent, context-aware responses.
 
 ## ✨ Key Features
 
+- **AI-Powered Chat**: Groq or OpenAI-powered chatbot with vector context injection for accurate, detailed answers about your background
+- **Semantic Search**: 115+ resume sections indexed in Upstash Vector DB with 0.96+ relevance scores
+- **Context-Aware Responses**: AI answers grounded in actual resume data — lists specific certifications, skills, and experiences
 - **Single-Page Application (SPA)**: Smooth navigation without page reloads
-- **Tabbed Interface**: Organize content across multiple sections (Summary, Experience, Education, Certifications, Affiliations, Chat)
-- **Interactive Chat**: AI-powered chatbot powered by OpenAI or Groq API for natural conversation about your background
-- **Responsive Design**: Fully responsive layout with breakpoints at 880px and 768px for optimal viewing on all devices
-- **Smooth Animations**: Professional transitions and animations for enhanced user experience
-- **Dark/Light Friendly**: CSS designed for readability in various viewing contexts
-- **Professional Profile**: Integrated profile image and personal information
+- **Chat Interface**: Message persistence via localStorage, quick-link preset queries, context toggle
+- **Responsive Design**: Fully responsive layout with breakpoints at 880px and 768px
+- **Smooth Animations**: Professional transitions, slide-in messages, and loading indicators
+- **Fallback System**: Rule-based responses when AI provider is unavailable
 
 ## 🛠️ Technology Stack
 
 - **Frontend**
-  - HTML5: Semantic markup and structure
-  - CSS3: Responsive styles (650+ lines) with media queries
-  - Vanilla JavaScript: Lightweight, dependency-free client logic
+  - HTML5: Semantic markup and structure (850+ lines SPA with embedded CSS/JS)
+  - CSS3: Responsive styles with media queries, animations, gradient UI
+  - Vanilla JavaScript: Chat interaction, search, message persistence
 
 - **Backend**
   - Node.js: JavaScript runtime
-  - Express.js: Web application framework
-  - Environment variables: Secure API key management
+  - Express.js 4.18.2: Web application framework
+  - dotenv 16.6.1: Environment variable management
 
-- **APIs**
-  - OpenAI API (optional): GPT-powered chat responses
-  - Groq API (optional): Alternative AI inference engine
+- **AI Providers**
+  - Groq SDK 0.37.0 (primary): 3-model fallback chain (mixtral-8x7b → llama-3.1-70b → llama-3.1-8b-instant)
+  - OpenAI SDK 4.28.0 (alternative): GPT-powered chat responses
+
+- **Vector Database**
+  - Upstash Vector: HYBRID index (BGE + BM25), 1024-dimensional embeddings
+  - 115+ resume sections indexed with semantic search
+  - Average similarity score: 0.96+
 
 ## 📁 Project Structure
 
 ```
-digital_twin_resume/
-├── index.html              # Main HTML (single-page entry point)
-├── styles.css              # All CSS (650+ lines, responsive breakpoints at 880px, 768px)
-├── app.js                  # Frontend logic (tabs, chat, animations)
-├── data.js                 # Resume data object (personal, education, certs, events, affiliations)
-├── server.js               # Express server (static serving, /api/chat endpoint)
-├── package.json            # Dependencies & npm scripts
-├── package-lock.json       # Lock file for reproducible installs
-├── .env.example            # Template for environment variables
-├── .gitignore              # Excludes node_modules/, .env files
-├── README.md               # Setup instructions (this file)
+digital_twin_spup/
+│
+├── index.html                 # Frontend SPA (850+ lines, chat UI + search)
+├── data.js                    # Resume data object (personal, education, certs, events, affiliations)
+├── server.js                  # Express.js API server (4 endpoints)
+├── chat-service.js            # AI response generator (OpenAI/Groq + fallback)
+├── embeddings.js              # Vector extraction pipeline (110 sections from data.js)
+├── vector-upload.js           # Batch upload orchestrator (5 batches × 25 docs)
+│
+├── package.json               # Dependencies & npm scripts
+├── package-lock.json          # Lock file for reproducible installs
+├── .env.example               # Template for environment variables
+├── .gitignore                 # Excludes node_modules/, .env files
+│
+├── tests/                     # Test suite
+│   ├── test-api-endpoints.js  # Comprehensive endpoint tests (9 tests)
+│   ├── test-complete-system.js# End-to-end system test (15 tests)
+│   ├── test-search-endpoint.js# Search verification (5 queries)
+│   ├── test-vector-format.js  # Vector format testing
+│   └── test-rest-api.js       # REST API investigation
+│
+├── test-chat.js               # Chat service tests
+├── test-personal-removal.js   # Personal info removal verification
+│
+├── jobs/                      # Job listing files
+│   ├── 01_junior_software_engineer_likha_it.md
+│   ├── 02_operations_support_specialist_doxa_talent.md
+│   ├── 03_qa_tester_platserv_ph.md
+│   ├── 04_service_desk_it_support_hcl_technologies.md
+│   └── 05_systems_administrator_teamspan.md
+│
 ├── docs/
-│   └── prd.md              # Product Requirements Document
-├── agents.md               # Architecture & Technical Conventions
-└── public/
-    └── assets/
-        └── images/
-            └── Antonio_Pic.png    # Profile picture (96x96px)
+│   └── prd.md                 # Product Requirements Document
+│
+├── agents.md                  # Architecture & Technical Conventions
+├── PROGRESS.md                # Implementation progress report
+├── IMPLEMENTATION_GUIDE.md    # Complete implementation guide
+├── PHASE5_FRONTEND.md         # Frontend implementation details
+├── QUICK_REFERENCE.md         # Quick reference commands
+├── UPSTASH_IMPLEMENTATION_PLAN.md  # Vector DB implementation plan
+├── UPSTASH_QUICK_REFERENCE.md      # Upstash quick reference
+│
+├── evidence/                  # MCP HTTP wrapper & test files
+├── src/                       # Source utilities
+│
+├── public/
+│   └── assets/
+│       └── images/
+│           └── Antonio_Pic.png  # Profile picture
+│
+└── README.md                  # This file
 ```
 
 ## 🚀 Quick Start
@@ -63,13 +102,14 @@ digital_twin_resume/
 
 - **Node.js** (v14 or higher) - [Download](https://nodejs.org/)
 - **npm** (comes with Node.js)
-- An **OpenAI API key** OR **Groq API key** (for chat functionality)
+- A **Groq API key** (primary) OR **OpenAI API key** (for chat functionality)
+- **Upstash Vector** account with REST URL and token (for semantic search)
 
 ### Installation
 
 1. **Clone or download the repository**
    ```bash
-   cd digital_twin_resume
+   cd digital_twin_spup
    ```
 
 2. **Install dependencies**
@@ -82,19 +122,25 @@ digital_twin_resume/
    # Copy the example environment file
    cp .env.example .env
    
-   # Edit .env and add your API keys
-   # Choose one of the providers below:
-   # OPENAI_API_KEY=your_openai_key_here
-   # OR
-   # GROQ_API_KEY=your_groq_key_here
+   # Edit .env and add your keys:
+   # GROQ_API_KEY=gsk_...your-key-here          (primary AI provider)
+   # OPENAI_API_KEY=sk-...your-key-here          (alternative AI provider)
+   # UPSTASH_VECTOR_REST_URL=https://...         (vector database)
+   # UPSTASH_VECTOR_REST_TOKEN=your-token-here   (vector database)
    ```
 
-4. **Start the server**
+4. **Upload vectors (first time only)**
+   ```bash
+   node vector-upload.js
+   # Uploads 110+ resume sections to Upstash Vector DB
+   ```
+
+5. **Start the server**
    ```bash
    npm start
    ```
 
-5. **Open in your browser**
+6. **Open in your browser**
    ```
    http://localhost:3000
    ```
@@ -110,14 +156,15 @@ Create a `.env` file at the project root with the following variables:
 PORT=3000
 NODE_ENV=development
 
-# API Keys (choose one provider)
-OPENAI_API_KEY=sk-...your-key-here
-# OR
+# Upstash Vector Database (required for semantic search)
+UPSTASH_VECTOR_REST_URL=https://your-index-url.upstash.io
+UPSTASH_VECTOR_REST_TOKEN=your-upstash-token-here
+
+# AI Provider - choose one (Groq is primary)
 GROQ_API_KEY=gsk_...your-key-here
 
-# Optional: API Endpoint URLs
-OPENAI_API_URL=https://api.openai.com/v1
-GROQ_API_URL=https://api.groq.com/openai/v1
+# OR OpenAI (alternative)
+OPENAI_API_KEY=sk-...your-key-here
 ```
 
 **Note**: Never commit `.env` to version control. The `.env.example` file serves as a template.
@@ -163,17 +210,37 @@ All CSS is contained in `styles.css`. Key areas to customize:
 
 ### npm Scripts
 
-The following npm scripts are available:
-
 ```bash
-# Start the development server
+# Start the server
 npm start
 
-# Run with nodemon (auto-restart on file changes) - if installed
+# Start with auto-restart (requires nodemon)
 npm run dev
 
-# Check for Groq API key warning
+# Upload vectors to Upstash
+npm run upload-vectors
+
+# Run tests
 npm test
+
+# Test chat service
+npm run test:chat
+
+# Test data extraction stats
+npm run test:extract
+```
+
+### Test Suite
+
+```bash
+# Complete end-to-end test (15 tests)
+node tests/test-complete-system.js
+
+# API endpoint tests (9 tests)
+node tests/test-api-endpoints.js
+
+# Search verification (5 queries)
+node tests/test-search-endpoint.js
 ```
 
 ### Deployment Platforms
@@ -190,31 +257,74 @@ This application can be deployed to:
 
 ## 💬 Chat Functionality
 
-The integrated chat feature powered by OpenAI or Groq API allows visitors to:
+The integrated chat feature uses Groq (primary) or OpenAI AI with semantic vector search to provide accurate, context-aware responses about your background. The AI retrieves relevant resume sections from Upstash Vector DB and uses them to generate specific, detailed answers.
 
-- Ask questions about your background
-- Inquire about specific projects or experiences
-- Learn about your skills and qualifications
+### How It Works
+1. User sends a question via the chat interface
+2. Server searches Upstash Vector DB for relevant resume sections (similarity >0.5)
+3. Matching context is injected into the AI prompt
+4. AI (Groq/OpenAI) generates a response grounded in actual resume data
+5. If AI is unavailable, rule-based fallback responses are used
 
-### API Endpoint
+### AI Provider Configuration
+- **Groq (primary)**: 3-model fallback chain — mixtral-8x7b-32768 → llama-3.1-70b-versatile → llama-3.1-8b-instant
+- **OpenAI (alternative)**: GPT models
+- **Fallback**: Rule-based responses when no AI provider is configured
 
-**POST** `/api/chat`
+### API Endpoints
 
-Request body:
+#### POST `/api/chat`
+Chat with the AI resume assistant.
+
+Request:
 ```json
 {
-  "message": "User message here",
-  "context": "resume" // Optional context for better responses
+  "message": "Tell me about your certifications",
+  "includeContext": true,
+  "contextLimit": 3
 }
 ```
 
 Response:
 ```json
 {
-  "reply": "AI-generated response",
-  "success": true
+  "success": true,
+  "reply": "I have several certifications including...",
+  "context": [
+    { "category": "certifications", "text": "...", "similarity": "0.9680" }
+  ],
+  "timestamp": "2026-03-01T08:38:08.284Z"
 }
 ```
+
+#### POST `/api/search`
+Semantically search resume content.
+
+Request:
+```json
+{
+  "query": "python programming skills",
+  "limit": 3
+}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "query": "python programming skills",
+  "results": [
+    { "id": "skill_Programming Languages_0", "category": "skills_languages", "text": "Python (Advanced)", "score": "0.9680", "rank": 1 }
+  ],
+  "resultCount": 3
+}
+```
+
+#### GET `/api/health`
+Health check — returns server status, environment, and timestamp.
+
+#### GET `/api/info`
+API information — returns configuration status, version, and feature list.
 
 ## 📖 Documentation
 
@@ -286,7 +396,8 @@ For questions or feedback about this project:
 ---
 
 **Created**: 2026  
-**Last Updated**: March 1, 2026  
-**Version**: 1.0.0
+**Last Updated**: June 2026  
+**Version**: 2.0.0  
+**Status**: All Phases Complete ✅
 
 **Happy networking!** 🚀
