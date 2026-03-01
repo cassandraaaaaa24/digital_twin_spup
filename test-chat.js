@@ -114,18 +114,40 @@ async function testGroqConnection() {
       apiKey: process.env.GROQ_API_KEY,
     });
 
-    // Simple test completion with current supported models
-    // Using llama-3.2-70b-versatile (latest stable model as of 2026)
-    const message = await groq.chat.completions.create({
-      messages: [{ role: 'user', content: 'Say "Hello from Groq" in 5 words or less' }],
-      model: 'llama-3.2-70b-versatile',
-      temperature: 0.7,
-      max_tokens: 100,
-    });
+    // Try multiple models with fallback for stability
+    // Latest models are: mixtral-8x7b-32768, llama-3.1-70b-versatile, etc.
+    const modelsToTry = [
+      'mixtral-8x7b-32768',
+      'llama-3.1-70b-versatile',
+      'llama-3.1-8b-instant',
+    ];
+    
+    let message;
+    let successModel = null;
+    let lastError = null;
+
+    for (const model of modelsToTry) {
+      try {
+        message = await groq.chat.completions.create({
+          messages: [{ role: 'user', content: 'Say "Hello from Groq" in 5 words or less' }],
+          model: model,
+          temperature: 0.7,
+          max_tokens: 100,
+        });
+        successModel = model;
+        break;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    if (!successModel) {
+      throw new Error(`All models failed. Last error: ${lastError.message}`);
+    }
 
     const response = message.choices[0]?.message?.content || '';
     log('green', '✅ Groq API: Connected successfully');
-    log('blue', `   Model: llama-3.2-70b-versatile (latest)`);
+    log('blue', `   Model: ${successModel}`);
     log('blue', `   Test response: "${response.substring(0, 50)}..."`);
     return true;
   } catch (error) {
