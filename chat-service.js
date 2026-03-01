@@ -175,23 +175,25 @@ I'll respond naturally and conversationally to their question.`;
     // Define response templates based on query keywords
     // NOTE: Order matters! More specific patterns should come first
     const responses = {
-      // Hobbies & Free Time (more specific - check before "like" patterns)
-      'hobby|hobbies|free.*time|weekend|do.*you':  {
+      // Hobbies & Free Time (specific patterns - check before generic verbs)
+      'hobby|hobbies|free.*time|weekend':  {
         template: "In my free time, I really enjoy exploring new technologies and working on creative projects - especially anything that combines technical skills with storytelling, like digital filmmaking. I also value spending time learning and growing in my field. {context}",
         requireContext: false
       },
       
-      // Personal/General Questions (checked after hobbies)
+      // Music (before personal preferences)
+      'music|favorite.*song|listen': {
+        template: "I appreciate music that has good rhythm and meaningful lyrics. I think music and coding both require a certain flow and creativity. Do you have a favorite genre or artist? {context}",
+        requireContext: false
+      },
+      
+      // Personal/General Questions (checked after more specific patterns)
       'color|favorite.*color': {
         template: "That's a fun question! I'm drawn to blue - I love how it represents calm and clarity, which I appreciate in both design and problem-solving. {context}",
         requireContext: false
       },
       'favorite.*food|eat|restaurant|cuisine': {
         template: "I'm a big fan of good food! I enjoy trying different cuisines and finding places with interesting flavors. But honestly, good company and conversation over a meal is what I enjoy most. {context}",
-        requireContext: false
-      },
-      'music|favorite.*song|listen.*music': {
-        template: "I appreciate music that has good rhythm and meaningful lyrics. I think music and coding both require a certain flow and creativity. Do you have a favorite genre or artist? {context}",
         requireContext: false
       },
       'inspired|inspiration|role model': {
